@@ -1,6 +1,6 @@
 # Tabla de correspondencia para autorización
 
-Anexo de la corrección posterior para el comentario privado de la actividad. La tabla se presenta con fecha real de corrección. Se requiere el acuse del envío si el docente admite la corrección.
+Borrador para el comentario privado de Classroom. Al cierre del reporte, el comentario sigue sin enviar y el acuse docente queda pendiente.
 
 | Código | Módulo y característica |
 | --- | --- |
@@ -11,8 +11,8 @@ Anexo de la corrección posterior para el comentario privado de la actividad. La
 | C5 | CSR y SSR hidratada: Mapa, Choferes y Horarios se renderizan en cliente. /ficha/:id entrega HTML completo y después activa favoritos. |
 | C6 | Splash e Inicio: Identidad de Sierra Móvil, Home con acceso al mapa, instalación y alertas; ayuda de instalación para navegadores sin prompt. |
 | C7 | IndexedDB y localStorage: Catálogo, favoritos y cola en sierra-movil-db; municipio, pestaña y tema en localStorage. Persisten tras recargar. |
-| C8 | Background Sync sin duplicados: Cola con UUID estable, reintentos del SW y fallback manual. Clave primaria SQL evita duplicados concurrentes y después de reiniciar. |
+| C8 | Background Sync sin duplicados: Cola con UUID estable, reintentos del worker y envío manual alternativo. Clave primaria SQL evita duplicados. |
 | C9 | Aviso de nueva versión: Worker en espera, banner visible, botón Actualizar ahora y recarga después de cambiar el controlador. |
-| C10 | Notificaciones push: Suscripción y envío con web-push; claves privadas solo en servidor; título y texto de Sierra Móvil. Evento del navegador inyectado por DevTools. |
+| C10 | Notificaciones push: Suscripción con Web Push y prueba autorizada para el dispositivo registrado. El navegador obtiene la clave VAPID pública. |
 | C11 | GPS y alternativa: Ubicación en mapa y distancias. Al denegar permiso se activa selector manual de localidad. |
-| C12 | Pruebas y publicación: Diez pruebas del servidor con PostgreSQL temporal y trece recorridos del navegador. Frontend en Pages, servidor Express en Render y almacenamiento PostgreSQL. |
+| C12 | Pruebas y publicación: Diez pruebas históricas del servidor con PostgreSQL temporal y trece recorridos en navegador. Publicación en GitHub Pages y Render. |

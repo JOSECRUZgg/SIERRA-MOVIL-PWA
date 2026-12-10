@@ -9,7 +9,7 @@ mkdirSync(output, { recursive: true });
 const profile = mkdtempSync(path.join(tmpdir(), 'sierra-public-'));
 const context = await chromium.launchPersistentContext(profile, { channel: 'msedge', headless: true, viewport: { width: 1120, height: 850 } });
 const page = await context.newPage();
-const result = { date: new Date().toISOString(), url: 'https://josecruzgg.github.io/SIERRA-MOVIL-PWA/', checks: [], backend: 'Pendiente de conexión a Render Free y Supabase' };
+const result = { date: new Date().toISOString(), url: 'https://josecruzgg.github.io/SIERRA-MOVIL-PWA/', checks: [], scope: 'Frontend de GitHub Pages. El servidor se verifica por separado.' };
 try {
   const response = await page.goto(result.url, { waitUntil: 'domcontentloaded' });
   assert.equal(response.status(), 200);

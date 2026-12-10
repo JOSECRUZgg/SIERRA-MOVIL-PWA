@@ -19,3 +19,5 @@ bfdb621c8e317e83d07d87c8037135568e762745,2026-12-10T09:35:02-06:00,JOSECRUZgg,"f
 c6f2eea5a185ce24ffc67af9ac5139c44799bd5b,2026-12-10T09:47:00-06:00,JOSECRUZgg,fix: proteger datos de Supabase y aclarar servicios pendientes en Pages
 ff7cc6347d4f2a91706b1d21d5d4a0aa717dbdec,2026-12-10T10:29:23-06:00,JOSECRUZgg,"docs: completar reporte PWA con portada del equipo, 19 evidencias y bitacora real"
 c39be48bf8b6f09d964d9d48fcd12dc5b06aaa7e,2026-12-10T14:23:46-06:00,Codex,fix: preparar backend HTTPS y resolver fallas de actualizacion y tema
+81fe86dbfa391faaa010e1158393037e52f545a5,2026-12-10T15:44:24-06:00,Codex,docs: corregir guia antifallas oficial y anexar verificacion de la revision
+c29ca1047ac5170f213e8dd8319a8ca8ce8ff83f,2026-12-10T16:54:30-06:00,Andrey Romero R,Integrar correcciones y conectar la publicación de Sierra Móvil

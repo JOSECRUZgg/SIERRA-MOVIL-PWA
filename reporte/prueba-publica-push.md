@@ -1,34 +1,50 @@
 # Verificación pública y prueba de alertas de Sierra Móvil
 
-La verificación exige dos URLs HTTPS accesibles sin iniciar sesión: GitHub Pages para el frontend y el servidor de Sierra Móvil para fichas SSR, sincronización y alertas. Ejecuta el procedimiento contra una versión ya publicada. Conserva en el reporte el commit del frontend y la versión del servidor que se probaron.
+La ejecución 48667138572 publicó GitHub Pages conectado a Render. Las comprobaciones públicas aprobaron CORS, el HTML inicial de las fichas, PostgreSQL y la clave pública VAPID. La comprobación autenticada de C8 se registró por separado. **Sigue pendiente la recepción de una notificación enviada por el proveedor a un dispositivo.** [Publicación de Pages](https://github.com/JOSECRUZgg/SIERRA-MOVIL-PWA/actions/runs/48667138572) · [Verificación pública](evidencias/verificacion_backend_publico.json) · [Resultado autenticado de C8](evidencias/verificacion_sync_publico.json).
 
 ## 1. Verificar Pages y el servidor
 
-Desde la raíz del repositorio, reemplaza el valor de `$backend` con el origen HTTPS publicado en Render. Ejecuta la comprobación de solo lectura y guarda su salida.
+Desde la raíz del repositorio, puedes repetir la comprobación de solo lectura y guardar una salida nueva.
 
 ```powershell
 $frontend = 'https://josecruzgg.github.io/SIERRA-MOVIL-PWA/'
-$backend = 'https://<servicio-de-sierra-movil>.onrender.com'
+$backend = 'https://sierra-movil-pwa.onrender.com'
 node tests/verify-public-deployment.mjs --frontend $frontend --backend $backend |
-  Set-Content -Encoding utf8 reporte/evidencias/verificacion_backend_publico.json
+  Set-Content -Encoding utf8 reporte/evidencias/verificacion_repeticion_publica.json
 if ($LASTEXITCODE -ne 0) { throw 'Falló la verificación pública.' }
 ```
 
-El JSON indica si el frontend, el manifiesto, el worker y la configuración web se sirven correctamente, si el origen de Pages tiene acceso al catálogo y supera las solicitudes previas de CORS, si el servidor usa PostgreSQL y si dos fichas de rutas distintas contienen sus datos en el HTML de la respuesta inicial. También verifica que una ruta inexistente responda HTTP 404 y que el servidor publique una clave VAPID válida. La prueba de dispositivo aparece como `MANUAL`.
+El JSON registra el frontend, el manifiesto, el worker, CORS, el motor de almacenamiento y el HTML inicial de dos fichas SSR. También comprueba HTTP 200 para su hoja de estilos, HTTP 404 para una ficha inexistente y el formato de la clave VAPID. La recepción en dispositivo aparece como `MANUAL`. [Registro de Pages y Render](evidencias/verificacion_backend_publico.json).
 
-Registra sincronización idempotente cuando el responsable haya habilitado la prueba aislada en el servidor. Con `PWA_TEST_TOKEN` cargado en el entorno de la terminal por una vía privada, usa este comando. El servidor comprueba una inserción y un reenvío con la misma clave dentro de una prueba aislada, sin conservar las solicitudes sintéticas en el conjunto de datos de usuarios.
+### Comprobación directa en Render
+
+Usa la URL de Render en los dos argumentos y añade `--same-origin` para comprobar el frontend y el servidor en ese dominio. El registro directo acredita aplicación, catálogo, PostgreSQL, fichas SSR y VAPID pública. [Comprobación directa de Render](evidencias/verificacion_render_publico.json).
 
 ```powershell
-node tests/verify-public-deployment.mjs --frontend $frontend --backend $backend --isolated-sync |
-  Set-Content -Encoding utf8 reporte/evidencias/verificacion_backend_publico.json
+$render = 'https://sierra-movil-pwa.onrender.com/'
+node tests/verify-public-deployment.mjs --frontend $render --backend $render --same-origin |
+  Set-Content -Encoding utf8 reporte/evidencias/verificacion_repeticion_render.json
+if ($LASTEXITCODE -ne 0) { throw 'Falló la verificación pública directa en Render.' }
+```
+
+### Sincronización idempotente
+
+El endpoint protegido `/api/verification/sync` confirmó una inserción HTTP 201, un reenvío HTTP 200 y un solo registro aislado en PostgreSQL. El reporte de solo lectura marca C8 como `OMITIDO` para esa ejecución. La evidencia de la comprobación autenticada está en un archivo independiente. [Resultado de sincronización en Render](evidencias/verificacion_sync_publico.json).
+
+Para repetir la prueba, carga `PWA_TEST_TOKEN` en el entorno de la terminal por una vía privada y ejecuta el siguiente comando. Las solicitudes sintéticas de esta prueba se aíslan del conjunto de datos de usuarios.
+
+```powershell
+node tests/verify-public-deployment.mjs --frontend $frontend --backend $backend --isolated-sync
 if ($LASTEXITCODE -ne 0) { throw 'Falló la verificación pública o la prueba aislada.' }
 ```
 
-Para aceptar C8 en el servidor, el resultado debe mostrar `firstStatus: 201`, `replayStatus: 200`, `count: 1` e `isolated: true`. Si el servidor carece de la prueba aislada, conserva `OMITIDO` y no envíes una solicitud sintética al formulario ni a `/api/sync/requests` del entorno con datos de usuarios. El ciclo del navegador —guardar offline, recuperar conexión y vaciar la cola— se cubre con el entorno aislado de `npm run test:browser`. Registra esa ejecución como evidencia local. Los valores de `PWA_TEST_TOKEN` y de las claves privadas quedan fuera del JSON, las capturas y el reporte.
+La evidencia local del navegador cubre la cola offline y su vaciado al recuperar la red con la pestaña abierta. La ejecución con todas las pestañas cerradas sigue pendiente. Usa el servidor local para pruebas del formulario y reserva el endpoint protegido para repetir el ensayo del servidor público. Mantén la credencial y las claves privadas fuera del JSON, las capturas y el reporte. [Prueba local de reconexión](evidencias/verificacion_navegador.json) · [Criterio T07](lista-antifallas-oficial.md).
 
 ## 2. Recibir una notificación en un dispositivo físico
 
-Usa un dispositivo del equipo conectado a Internet, con notificaciones habilitadas para el navegador y sin un modo de concentración que oculte la alerta. Prueba con la dirección HTTPS de GitHub Pages que apunta al servidor verificado. Conserva una sesión normal del navegador.
+Usa un dispositivo del equipo conectado a Internet, con notificaciones habilitadas para el navegador y sin un modo de concentración que oculte la alerta. Prueba con la URL HTTPS de GitHub Pages conectada al servidor o abre directamente la URL de Render y registra ese origen en la evidencia. Conserva una sesión normal del navegador.
+
+En Windows, abre la aplicación en Chrome o Edge y usa `Win + N` para consultar el centro de notificaciones después del envío. Registra el navegador y el sistema como **prueba de escritorio**. [Centro de notificaciones de Windows](https://support.microsoft.com/en-us/windows/experience/notifications-and-do-not-disturb-in-windows)
 
 1. En Android, abre Sierra Móvil en Chrome e instálala desde el menú o el botón **Instalar Sierra Móvil**. En iPhone o iPad con iOS/iPadOS 16.4 o posterior, abre la URL en Safari, elige **Compartir → Agregar a pantalla de inicio** y luego abre Sierra Móvil desde su icono. [Compatibilidad de Web Push en iOS y iPadOS](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/)
 2. En **Inicio**, toca **Activar alertas** y acepta el permiso del sistema. Comprueba que Sierra Móvil confirme la activación y aparezca **Probar alerta Push**. Realiza la prueba sobre tu propia suscripción. [Permisos y contexto seguro de PushManager](https://developer.mozilla.org/en-US/docs/Web/API/PushManager/subscribe)
@@ -52,4 +68,4 @@ La recepción visible del título y el texto acredita la entrega al dispositivo.
 | Resultado con permiso denegado | |
 | Nombre de la captura o del video | |
 
-Recorta cualquier notificación ajena, dato personal, ID del dispositivo o detalle de suscripción que aparezca en la evidencia. Si todavía falta configurar el backend o probar un dispositivo, deja pendiente la verificación correspondiente y conserva la evidencia pública de Pages como comprobación independiente.
+Recorta cualquier notificación ajena, dato personal, ID del dispositivo o detalle de suscripción que aparezca en la evidencia. Registra como pendiente la recepción hasta observar y documentar la notificación del sistema.

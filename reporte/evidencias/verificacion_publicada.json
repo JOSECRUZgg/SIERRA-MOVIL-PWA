@@ -5,6 +5,6 @@
     "HTTP 200, catálogo original y service worker activo",
     "Frontend publicado recarga offline y conserva marcadores y geometrías"
   ],
-  "backend": "Pendiente de conexión a Render Free y Supabase",
+  "scope": "Frontend de GitHub Pages, comprobación previa a la conexión con Render.",
   "status": "APROBADO"
 }

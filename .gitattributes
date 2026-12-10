@@ -10,3 +10,5 @@
 *.html text eol=lf
 *.md text eol=lf
 *.yml text eol=lf
+reporte/evidencias/*.json text eol=lf
+reporte/evidencias/*.txt text eol=lf

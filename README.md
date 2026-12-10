@@ -3,9 +3,9 @@
 Versión web del proyecto Sierra Móvil para consultar el mapa de transporte, el directorio de choferes y los horarios de la Sierra Gorda. Conserva el diseño de la app original: mapa claro, buscador flotante, filtros de transporte, tarjetas blancas, acento turquesa y navegación inferior.
 
 - Repositorio: https://github.com/JOSECRUZgg/SIERRA-MOVIL-PWA
-- Frontend: https://josecruzgg.github.io/SIERRA-MOVIL-PWA/
-- Rama de entrega: `codex/pwa-entrega`.
-- Servidor público de SSR, Sync y Push: el Blueprint prepara el servicio y PostgreSQL privado. Consultar el estado de verificación en el reporte corregido.
+- [Frontend público en GitHub Pages](https://josecruzgg.github.io/SIERRA-MOVIL-PWA/).
+- Sierra Móvil 1.2.1 en Express con PostgreSQL. [Servidor público en Render](https://sierra-movil-pwa.onrender.com/).
+- Rama de entrega `codex/pwa-entrega`. [Ejecución de publicación 48667138572](https://github.com/JOSECRUZgg/SIERRA-MOVIL-PWA/actions/runs/48667138572).
 
 El catálogo procede de `src/data/mockTransportData.ts` del proyecto original. Es una instantánea académica, no disponibilidad en vivo ni horarios confirmados por las transportistas. La PWA incorpora los tres módulos públicos; la administración de usuarios de la app nativa queda fuera del alcance de esta entrega.
 
@@ -37,7 +37,11 @@ Para comprobar PostgreSQL con una instalación local aislada:
 
 El script crea un clúster temporal, vinculado únicamente a `127.0.0.1`, y lo detiene al terminar. No accede al proyecto Supabase. La prueba PostgreSQL se omite en `npm test` cuando no se define `TEST_DATABASE_URL`.
 
-Las pruebas de push del navegador inyectan un evento mediante DevTools; la entrega completa a través de un proveedor y la instalación en el sistema operativo requieren una comprobación manual en el despliegue final.
+La verificación pública aprobó la conexión de Pages a Render y CORS. También comprobó el HTML inicial de dos fichas SSR, su hoja de estilos HTTP 200, la respuesta HTTP 404 de una ficha inexistente y la clave pública VAPID. [Verificación Pages–Render](reporte/evidencias/verificacion_backend_publico.json) · [Verificación directa de Render](reporte/evidencias/verificacion_render_publico.json).
+
+La comprobación autenticada de C8 en PostgreSQL aislado registró una inserción HTTP 201, un reenvío HTTP 200 y un solo registro. La prueba de navegador, ejecutada en local, documenta la cola offline y el envío al recuperar la red con la pestaña abierta. [C8 en Render](reporte/evidencias/verificacion_sync_publico.json) · [Pruebas de navegador](reporte/evidencias/verificacion_navegador.json).
+
+Quedan pendientes el envío automático con todas las pestañas cerradas, la recepción Web Push por el proveedor en un dispositivo, el GPS físico, la comprobación del cambio de localidad en la alternativa manual, la apertura desde el icono instalado y el arranque en frío en Android. [Lista antifallas y evidencia](reporte/lista-antifallas-oficial.md).
 
 ## Documentos de entrega
 
@@ -65,4 +69,4 @@ La ficha SSR devuelve HTML antes de ejecutar JavaScript y habilita favoritos des
 
 Leaflet se distribuye con su licencia en `public/vendor/leaflet/`. El mapa muestra la atribución a OpenStreetMap.
 
-El PDF usa la portada proporcionada por el equipo, con sus datos actualizados al proyecto PWA. Para reconstruir los documentos: ejecutar `scripts/build-report.py` y después `scripts/finish-document.py` con Python y las bibliotecas ReportLab, python-docx, lxml y pypdf.
+El PDF conserva la portada del equipo. Para reconstruir esta edición y su bitácora de 22 commits, ejecutar `python scripts/build-report.py --commit-through c29ca1047ac5170f213e8dd8319a8ca8ce8ff83f` y después `python scripts/finish-document.py`. Se requieren ReportLab, python-docx, lxml y pypdf.

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { parseArgs } from 'node:util';
 
-const help = 'Uso: node tests/verify-public-deployment.mjs --frontend URL --backend URL [--isolated-sync] [--local]';
+const help = 'Uso: node tests/verify-public-deployment.mjs --frontend URL --backend URL [--same-origin] [--isolated-sync] [--local]';
 
 function parseUrl(value, label, local) {
   assert(value, 'Indica --' + label + '.');
@@ -44,12 +44,15 @@ function escapeHtml(value) {
 async function verify(values) {
   const frontend = parseUrl(values.frontend, 'frontend', values.local);
   const backend = parseUrl(values.backend, 'backend', values.local);
-  assert(values.local || frontend.origin !== backend.origin, 'Indica orígenes diferentes para Pages y para el servidor público.');
+  const sameOrigin = frontend.origin === backend.origin;
+  if (values['same-origin']) assert(sameOrigin, 'Usa el mismo origen para --frontend y --backend con --same-origin.');
+  else assert(values.local || !sameOrigin, 'Indica orígenes diferentes para Pages y el servidor, o usa --same-origin.');
   const token = process.env.PWA_TEST_TOKEN;
   if (values['isolated-sync']) assert(token?.trim(), 'Define PWA_TEST_TOKEN en el entorno para usar --isolated-sync.');
   const results = {
     date: new Date().toISOString(),
     environment: values.local ? 'loopback' : 'público',
+    topology: sameOrigin ? 'mismo origen' : 'orígenes distintos',
     frontend: frontend.href,
     backend: backend.origin,
     cases: []
@@ -66,7 +69,7 @@ async function verify(values) {
     }
   }
 
-  await record('C12-PAGES', 'PWA accesible en la URL del frontend', async () => {
+  await record(sameOrigin ? 'C12-FRONTEND' : 'C12-PAGES', 'PWA accesible en la URL del frontend', async () => {
     const html = await readText(frontend, /text\/html/i);
     assert(html.includes('Sierra Móvil') && /rel=["']manifest["']/i.test(html), 'El HTML no corresponde a Sierra Móvil PWA.');
     const manifestUrl = new URL('manifest.webmanifest', frontend);
@@ -80,7 +83,8 @@ async function verify(values) {
     return { scope: scope.href };
   });
 
-  const connected = await record('C12-CONEXION', 'Configuración del frontend y acceso CORS al backend', async () => {
+  const connectionTitle = sameOrigin ? 'Configuración del frontend y acceso al backend del mismo origen' : 'Configuración del frontend y acceso CORS al backend';
+  const connected = await record('C12-CONEXION', connectionTitle, async () => {
     const config = await readText(new URL('config.js', frontend), /javascript/i);
     const literal = config.match(/globalThis\.SIERRA_CONFIG\s*=\s*Object\.freeze\s*\((\{[\s\S]*?\})\)\s*;/)?.[1];
     assert(literal, 'No se encontró la configuración pública generada.');
@@ -88,10 +92,13 @@ async function verify(values) {
     if (!/^\{\s*apiBaseUrl\s*:\s*''\s*\}$/.test(literal)) {
       ({ apiBaseUrl } = JSON.parse(literal));
     }
-    const configured = apiBaseUrl || (values.local && frontend.origin === backend.origin ? backend.origin : '');
+    const configured = apiBaseUrl || (sameOrigin ? backend.origin : '');
     assert(configured, 'La PWA todavía no tiene PWA_API_BASE_URL.');
     assert.equal(configured.replace(/\/$/, ''), backend.origin, 'La PWA apunta a un backend diferente del indicado.');
-    if (frontend.origin !== backend.origin) {
+    if (sameOrigin) {
+      const catalog = await readJson(new URL('/api/catalog', backend));
+      assert(Array.isArray(catalog.routes), 'El backend del mismo origen no devolvió el catálogo.');
+    } else {
       const response = await request(new URL('/api/catalog', backend), { headers: { Origin: frontend.origin } });
       assert.equal(response.status, 200, 'El catálogo no respondió HTTP 200 al origen de Pages.');
       const allow = response.headers.get('access-control-allow-origin');
@@ -129,7 +136,7 @@ async function verify(values) {
     return { version: health.version, storage: health.storage };
   });
 
-  await record('C5-SSR', 'Dos fichas contienen sus datos en el HTML inicial y una ruta inexistente devuelve 404', async () => {
+  await record('C5-SSR', 'Dos fichas contienen sus datos en el HTML inicial, cargan CSS y devuelven 404 para rutas inexistentes', async () => {
     const { routes } = await readJson(new URL('/api/catalog', backend));
     assert(Array.isArray(routes), 'El catálogo debe incluir rutas.');
     const selected = [];
@@ -144,6 +151,7 @@ async function verify(values) {
       const heading = markup.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.trim();
       const visible = markup.replace(/<[^>]+>/g, ' ');
       assert.equal(heading, escapeHtml(route.name), 'El título de la ficha no coincide con la ruta solicitada.');
+      assert.match(markup, /<link[^>]+href=["']\/styles\.css["']/i, 'La ficha debe usar la ruta absoluta de la hoja de estilos.');
       for (const field of ['origin', 'destination', 'schedule']) {
         assert(typeof route[field] === 'string' && route[field].trim() && visible.includes(escapeHtml(route[field])),
           'El campo ' + field + ' no aparece en el HTML inicial de ' + route.id + '.');
@@ -152,7 +160,8 @@ async function verify(values) {
     const missing = await request(new URL('/ficha/__verificacion_ruta_inexistente__', backend));
     assert.equal(missing.status, 404, 'Una ruta inexistente debe responder HTTP 404.');
     await missing.body?.cancel();
-    return { routes: selected.map(route => route.id) };
+    await readText(new URL('/styles.css', backend), /text\/css/i);
+    return { routes: selected.map(route => route.id), stylesStatus: 200, missingRouteStatus: missing.status };
   });
 
   await record('C10-CLAVE', 'El servidor publica una clave VAPID válida para suscribir el dispositivo', async () => {
@@ -168,7 +177,7 @@ async function verify(values) {
       ...syncCase,
       status: 'OMITIDO',
       detail: values['isolated-sync']
-        ? 'Antes de enviar el token deben aprobarse la identidad del servidor y la conexión de Pages.'
+        ? 'Antes de enviar el token deben aprobarse la identidad del servidor y su conexión con el frontend.'
         : 'Modo de solo lectura. Usa --isolated-sync y PWA_TEST_TOKEN para validar el endpoint aislado.'
     });
   } else {
@@ -197,7 +206,14 @@ async function verify(values) {
 
 try {
   const { values } = parseArgs({
-    options: { frontend: { type: 'string' }, backend: { type: 'string' }, 'isolated-sync': { type: 'boolean' }, local: { type: 'boolean' }, help: { type: 'boolean' } }
+    options: {
+      frontend: { type: 'string' },
+      backend: { type: 'string' },
+      'same-origin': { type: 'boolean' },
+      'isolated-sync': { type: 'boolean' },
+      local: { type: 'boolean' },
+      help: { type: 'boolean' }
+    }
   });
   if (values.help) console.log(help);
   else await verify(values);

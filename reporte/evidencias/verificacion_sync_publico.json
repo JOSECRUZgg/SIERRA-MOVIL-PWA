@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-10T22:55:02.475Z",
+  "environment": "Render PostgreSQL por HTTPS",
+  "backend": "https://sierra-movil-pwa.onrender.com",
+  "endpoint": "/api/verification/sync",
+  "id": "C8-AISLADO",
+  "status": "APROBADO",
+  "storage": "postgres",
+  "firstStatus": 201,
+  "replayStatus": 200,
+  "count": 1,
+  "isolated": true
+}

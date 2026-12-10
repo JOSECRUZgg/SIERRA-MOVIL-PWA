@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-10T23:02:46.534Z",
+  "environment": "público",
+  "topology": "mismo origen",
+  "frontend": "https://sierra-movil-pwa.onrender.com/",
+  "backend": "https://sierra-movil-pwa.onrender.com",
+  "cases": [
+    {
+      "id": "C12-FRONTEND",
+      "title": "PWA accesible en la URL del frontend",
+      "status": "APROBADO",
+      "scope": "https://sierra-movil-pwa.onrender.com/"
+    },
+    {
+      "id": "C12-CONEXION",
+      "title": "Configuración del frontend y acceso al backend del mismo origen",
+      "status": "APROBADO"
+    },
+    {
+      "id": "C12-BACKEND",
+      "title": "Servidor de Sierra Móvil y motor de almacenamiento",
+      "status": "APROBADO",
+      "version": "1.2.1",
+      "storage": "postgresql"
+    },
+    {
+      "id": "C5-SSR",
+      "title": "Dos fichas contienen sus datos en el HTML inicial, cargan CSS y devuelven 404 para rutas inexistentes",
+      "status": "APROBADO",
+      "routes": [
+        "ruta-jalpan-qro",
+        "ruta-jalpan-xilitla"
+      ],
+      "stylesStatus": 200,
+      "missingRouteStatus": 404
+    },
+    {
+      "id": "C10-CLAVE",
+      "title": "El servidor publica una clave VAPID válida para suscribir el dispositivo",
+      "status": "APROBADO"
+    },
+    {
+      "id": "C8-AISLADO",
+      "title": "Inserción y reenvío idempotente sobre datos aislados del servidor",
+      "status": "OMITIDO",
+      "detail": "Modo de solo lectura. Usa --isolated-sync y PWA_TEST_TOKEN para validar el endpoint aislado."
+    },
+    {
+      "id": "C10-DISPOSITIVO",
+      "title": "Recepción de notificación desde el proveedor en un dispositivo físico",
+      "status": "MANUAL",
+      "detail": "Consulta reporte/prueba-publica-push.md para registrar la entrega real."
+    }
+  ]
+}
